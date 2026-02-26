@@ -1,0 +1,73 @@
+# BioMedical NER & RE Configuration
+
+project:
+  name: "BioMedical NER and RE"
+  version: "1.0.0"
+
+# Paths
+paths:
+  # Model checkpoint directory (update this to your actual path)
+  ner_model: "data/models/biobert_ner/checkpoint-250"
+  data_raw: "data/raw"
+  outputs: "data/outputs"
+
+# Input Processing
+input_processing:
+  text:
+    max_length: 10000
+    encoding: "utf-8"
+  
+  ocr:
+    # OCR engines: easyocr (recommended) or tesseract
+    printed_engine: "tesseract"
+    handwritten_engine: "easyocr"  # Can use trocr for better results
+    languages: ["en"]
+    gpu: false  # Set to true if you have GPU
+  
+  image_preprocessing:
+    denoise_strength: 10
+    resize_max_dim: 2048
+    min_confidence: 0.5
+
+# NER Configuration
+ner:
+  model_name: "dmis-lab/biobert-base-cased-v1.1"
+  max_seq_length: 512
+  entity_types: ["CHEM", "DISEASE"]  # Trained entities
+  confidence_threshold: 0.3
+  
+  # Fuzzy matching for entity normalization
+  fuzzy_matching:
+    enabled: true
+    threshold: 80
+
+# Relation Extraction
+relation_extraction:
+  method: "rule_based"  # rule_based or ml_based (future)
+  
+  # Keyword patterns for relations
+  keywords:
+    treats: ["treat", "treated", "treatment", "reduce", "reduced", "improve", 
+             "improved", "control", "controlled", "prescribed", "initiated", 
+             "given", "administered", "rx", "tab", "tablet", "capsule", "for"]
+    
+    causes: ["cause", "caused", "induce", "induced", "lead to", "leads to",
+             "responsible for", "result in", "results in"]
+    
+    prevents: ["prevent", "prevents", "prevented", "prevention",
+               "prophylaxis", "prophylactic"]
+    
+    has_symptom: ["complain", "complained", "symptom", "symptoms",
+                  "presented with", "presents with", "associated with",
+                  "c o", "c/o", "suffering from", "suffers from",
+                  "characterized by", "manifests as"]
+
+# Knowledge Graph
+knowledge_graph:
+  visualization:
+    engine: "pyvis"  # pyvis, networkx, or plotly
+    layout: "spring"
+    node_size: 3000
+    edge_label: true
+    interactive: true
+    output_format: "html"  # html or png
